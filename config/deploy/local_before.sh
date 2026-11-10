@@ -11,3 +11,5 @@ rm -rf "$dest"
 mkdir -p "$dest"
 git ls-files -z --cached --others --exclude-standard \
   | rsync -a --from0 --files-from=- ./ "$dest/"
+# dboss.yaml is gitignored (the box's settings stay out of this public repo), so ship it by hand
+cp dboss.yaml "$dest/"
