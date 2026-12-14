@@ -135,7 +135,7 @@ async fn cache_hit_ignores_no_cache_and_answers_304() {
         )
         .await;
     assert_eq!(not_modified.status, 304);
-    assert!(not_modified.body.is_empty());
+    assert_eq!(not_modified.body, b"");
     assert_eq!(not_modified.header("etag"), etag);
     assert_eq!(not_modified.header("vary"), "Accept");
 }

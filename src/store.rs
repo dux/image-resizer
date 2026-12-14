@@ -560,8 +560,7 @@ impl Store {
                     let path = file?.path();
                     let name = path
                         .file_name()
-                        .map(|n| n.to_string_lossy().into_owned())
-                        .unwrap_or_default();
+                        .map_or_default(|n| n.to_string_lossy().into_owned());
                     if !known.contains(&name) {
                         if path.is_dir() {
                             fs::remove_dir_all(&path)?;
