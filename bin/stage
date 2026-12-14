@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Release staging, run by `dboss deploy sync` (deploy.build in ./dboss.yaml). Stages exactly what
+# git would carry - tracked plus new, non-ignored files, with their working-tree content - into
+# tmp/deploy-src, so the local cargo target/ (gigabytes) never ships. dboss.yaml is gitignored
+# (the box's settings stay out of this public repo), so it is copied in by hand. The binary is
+# built on the box against its libvips by lifecycle_prod.start.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+dest=tmp/deploy-src
+rm -rf "$dest"
+mkdir -p "$dest"
+# a tracked file deleted from the tree is not shipped, and apply then removes it from the box
+git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
+  if [ -e "$file" ] || [ -L "$file" ]; then printf '%s\0' "$file"; fi
+done | rsync -a --from0 --files-from=- ./ "$dest/"
+cp dboss.yaml "$dest/"

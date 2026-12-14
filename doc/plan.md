@@ -43,7 +43,7 @@ Found while building, beyond the plan:
 | Pages | All pages are fez: Home, Demo, Config, Cache, Logs, API keys, API explorer |
 | Storage | Fresh schema: SQLite holds metadata only, blobs are content-addressed files on disk |
 | Basic Auth | Removed (`HTTP_USER_AND_PASS` is gone) |
-| Docker | Dropped; production runs under dboss and deploys with lux-deploy, as today |
+| Docker | Dropped; production runs under dboss and deploys with `dboss deploy sync` |
 
 ## Public routes kept exactly
 

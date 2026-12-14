@@ -1,7 +1,9 @@
-// rs-vips links `vips`/`glib-2.0`/`gobject-2.0` by name only; pkg-config supplies the search path.
+// rs-vips links these libraries by name. Only query their paths, since Homebrew's
+// vips.pc can list private static dependencies that pkgconf cannot resolve.
 fn main() {
-    pkg_config::Config::new()
-        .atleast_version("8.15")
-        .probe("vips")
-        .expect("libvips >= 8.15 (brew install vips / apt install libvips-dev)");
+    for package in ["vips >= 8.15", "glib-2.0", "gobject-2.0"] {
+        let dir = pkg_config::get_variable(package, "libdir")
+            .unwrap_or_else(|e| panic!("cannot locate {package}: {e}"));
+        println!("cargo:rustc-link-search=native={dir}");
+    }
 }

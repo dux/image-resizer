@@ -138,12 +138,11 @@ The frontend has no build step: `./web/index.html` loads fez from its CDN and ea
 
 ## Deploy
 
-Production runs under [dboss](https://github.com/dux/dboss) and deploys with lux-deploy (`lux-deploy up`).
+Production runs under [dboss](https://github.com/dux/dboss) and deploys with `dboss deploy sync` from `master`.
 
-* `./dboss.yaml` - the process, its hosts and env (box-only values such as `WORKERS` as `_prod` keys); `dboss s` runs the same file locally. It is gitignored, so it lives only on the dev machine and the box.
-* `./config/deploy/.yaml` - the box (`deb2`, an ssh alias).
-* `./config/deploy/local_before.sh` - stages the git-visible files plus `dboss.yaml` in `tmp/deploy-src`, so the local cargo `target/` never ships.
-* `./config/deploy/remote_before.sh` - builds `bin/server` on the box against its libvips; Rust comes from `./mise.toml`, the cargo target dir lives in the shared `tmp/` so builds stay incremental.
-* The cache lives in `tmp/`, which lux-deploy links to a shared dir that survives releases.
+* `./dboss.yaml` - the process, its hosts and env (box-only values such as `WORKERS` as `_prod` keys), the deploy target (`server`, `deb2` is an ssh alias) and the build; `dboss s` runs the same file locally. It is gitignored, so it lives only on the dev machine and the box.
+* `./bin/stage` (`deploy.build`) - stages the git-visible files plus `dboss.yaml` in `tmp/deploy-src`, so the local cargo `target/` never ships; dboss ships exactly that folder into `/srv/dboss/apps/img.sohospot.com`.
+* `lifecycle_prod.start` - builds `bin/server` on the box against its libvips before every start; Rust comes from `./mise.toml`, the cargo target dir lives in `tmp/` so builds stay incremental.
+* The cache lives in `tmp/` in the app folder on the box, which a deploy never touches.
 
 The box needs `libvips-dev`, `pkg-config` and a C toolchain, plus the STEP tools from above.
